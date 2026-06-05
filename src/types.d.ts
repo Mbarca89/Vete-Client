@@ -203,6 +203,7 @@ export interface message {
     petName: string;
     vaccineName: string;
     sent: boolean;
+    failureReason?: string;
 }
 
 export interface saleReport {

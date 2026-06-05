@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react"
+import { Fragment, useEffect, useState } from "react"
 import { Button, Spinner } from "react-bootstrap"
 import io from "socket.io-client";
 import { notifyError, notifySuccess } from "../../components/Toaster/Toaster";
@@ -170,17 +170,30 @@ const Wa = () => {
                             </tr>
                         </thead>
                         <tbody>
-                            {messages.map(message => <tr key={String(message.clientName + Math.random())}>
-                                <td>{message.clientName}</td>
-                                <td>{message.clientPhone}</td>
-                                <td>{message.petName}</td>
-                                <td>{message.vaccineName}</td>
-                                <td>{message.sent ?
-                                    <svg width="25" height="25" viewBox="0 0 512 512" style={{ color: "#7CC504" }} xmlns="http://www.w3.org/2000/svg" className="h-full w-full"><rect width="512" height="512" x="0" y="0" rx="30" fill="transparent" stroke="transparent" strokeWidth="0" strokeOpacity="100%" paintOrder="stroke"></rect><svg width="512px" height="512px" viewBox="0 0 16 16" fill="#7CC504" x="0" y="0" role="img" style={{ display: "inline-block;vertical-align:middle" }} xmlns="http://www.w3.org/2000/svg"><g fill="#7CC504"><path fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5" d="m2.75 8.75l3.5 3.5l7-7.5" /></g></svg></svg> :
-                                    <svg width="25" height="25" viewBox="0 0 512 512" style={{ color: "#E8403E" }} xmlns="http://www.w3.org/2000/svg" className="h-full w-full"><rect width="512" height="512" x="0" y="0" rx="30" fill="transparent" stroke="transparent" strokeWidth="0" strokeOpacity="100%" paintOrder="stroke"></rect><svg width="512px" height="512px" viewBox="0 0 24 24" fill="#E8403E" x="0" y="0" role="img" style={{ display: "inline-block;vertical-align:middle" }} xmlns="http://www.w3.org/2000/svg"><g fill="#E8403E"><path fill="none" stroke="currentColor" strokeLinecap="round" strokeWidth="2" d="M17 17L7 7m10 0L7 17" /></g></svg></svg>
-                                }</td>
-                            </tr>
-                            )}
+                            {messages.map((message, index) => {
+                                const failed = !message.sent && Boolean(message.failureReason);
+                                const rowKey = `${message.clientName}-${message.clientPhone}-${message.petName}-${message.vaccineName}-${index}`;
+
+                                return (
+                                    <Fragment key={rowKey}>
+                                        <tr className={failed ? "table-danger" : undefined}>
+                                            <td>{message.clientName}</td>
+                                            <td>{message.clientPhone}</td>
+                                            <td>{message.petName}</td>
+                                            <td>{message.vaccineName}</td>
+                                            <td>{message.sent ?
+                                                <svg width="25" height="25" viewBox="0 0 512 512" style={{ color: "#7CC504" }} xmlns="http://www.w3.org/2000/svg" className="h-full w-full"><rect width="512" height="512" x="0" y="0" rx="30" fill="transparent" stroke="transparent" strokeWidth="0" strokeOpacity="100%" paintOrder="stroke"></rect><svg width="512px" height="512px" viewBox="0 0 16 16" fill="#7CC504" x="0" y="0" role="img" style={{ display: "inline-block;vertical-align:middle" }} xmlns="http://www.w3.org/2000/svg"><g fill="#7CC504"><path fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5" d="m2.75 8.75l3.5 3.5l7-7.5" /></g></svg></svg> :
+                                                <svg width="25" height="25" viewBox="0 0 512 512" style={{ color: "#E8403E" }} xmlns="http://www.w3.org/2000/svg" className="h-full w-full"><rect width="512" height="512" x="0" y="0" rx="30" fill="transparent" stroke="transparent" strokeWidth="0" strokeOpacity="100%" paintOrder="stroke"></rect><svg width="512px" height="512px" viewBox="0 0 24 24" fill="#E8403E" x="0" y="0" role="img" style={{ display: "inline-block;vertical-align:middle" }} xmlns="http://www.w3.org/2000/svg"><g fill="#E8403E"><path fill="none" stroke="currentColor" strokeLinecap="round" strokeWidth="2" d="M17 17L7 7m10 0L7 17" /></g></svg></svg>
+                                            }</td>
+                                        </tr>
+                                        {failed && <tr className="table-danger">
+                                            <td colSpan={5} className="text-start">
+                                                <strong>Razón del fallo:</strong> {message.failureReason}
+                                            </td>
+                                        </tr>}
+                                    </Fragment>
+                                )
+                            })}
                         </tbody>
                     </Table>}
             </div>}

@@ -66,7 +66,7 @@ const App = () => {
           </>
         )}>
           <Route path="/home" element={isLogged ? <Home /> : <Navigate to="/" />} />
-          <Route path="/users" element={isLogged ? <Users /> : <Navigate to="/" />} />
+          <Route path="/users" element={isLogged && user.role === "Administrador" ? <Users /> : <Navigate to="/" />} />
           <Route path="/products" element={isLogged ? <Products /> : <Navigate to="/" />} />
           <Route path="/providers" element={isLogged ? <Providers /> : <Navigate to="/" />} />
           <Route path="/clients" element={isLogged ? <Clients /> : <Navigate to="/" />} />
@@ -75,13 +75,13 @@ const App = () => {
           <Route path="/pets/detail/:petId" element={isLogged ? <PetDetail /> : <Navigate to="/" />} />
           <Route path="/sale" element={isLogged ? <Sale /> : <Navigate to="/" />} />
           <Route path="/petReports" element={isLogged ? <PetReport /> : <Navigate to="/" />} />
-          <Route path="/reports" element={isLogged && user.role == "Administrador" ? <Reports /> : <Navigate to="/" />} />
-          <Route path="/prescription" element={isLogged && user.role == "Administrador" ? <Prescription /> : <Navigate to="/" />} />
-          <Route path="/graphs" element={isLogged && user.role == "Administrador" ? <Graphs /> : <Navigate to="/" />} />
-          <Route path="/order" element={isLogged && user.role == "Administrador" ? <Order /> : <Navigate to="/" />} />
-          <Route path="/payments" element={isLogged && user.role == "Administrador" ? <Payments /> : <Navigate to="/" />} />
-          <Route path="/webStore" element={isLogged && user.role == "Administrador" ? <WebStore /> : <Navigate to="/" />} />
-          <Route path="/billing" element={isLogged && user.role == "Administrador" ? <Billing /> : <Navigate to="/" />} />
+          <Route path="/reports" element={isLogged ? <Reports /> : <Navigate to="/" />} />
+          <Route path="/prescription" element={isLogged ? <Prescription /> : <Navigate to="/" />} />
+          <Route path="/graphs" element={isLogged ? <Graphs /> : <Navigate to="/" />} />
+          <Route path="/order" element={isLogged ? <Order /> : <Navigate to="/" />} />
+          <Route path="/payments" element={isLogged ? <Payments /> : <Navigate to="/" />} />
+          <Route path="/webStore" element={isLogged ? <WebStore /> : <Navigate to="/" />} />
+          <Route path="/billing" element={isLogged ? <Billing /> : <Navigate to="/" />} />
           <Route path="/whatsapp" element={isLogged ? <Wa /> : <Navigate to="/" />} />
         </Route>
         <Route path="/" element={<Landing />} />
