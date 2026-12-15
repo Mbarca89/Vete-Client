@@ -27,6 +27,7 @@ const DeleteProduct: React.FC<DeleteProductProps> = ({ productId, onUpdateProduc
                 notifySuccess(res.data)
                 onUpdateProduct()
                 setModal("")
+                setShow(false)
             }
         } catch (error: any) {
             handleError(error)
@@ -41,11 +42,11 @@ const DeleteProduct: React.FC<DeleteProductProps> = ({ productId, onUpdateProduc
 
     return (
         <div className="d-flex flex-column align-items-center">
-            <span>¿Esta seguro que quiere eliminar el producto?</span>
+            <span>¿Está seguro de que quiere eliminar el producto?</span>
             <div className="mt-3 d-flex align-items-center justify-content-center gap-4 w-100">
                 {!loading ?
                     <div className="w-25 d-flex align-items-center justify-content-center">
-                        <Button className="" variant="danger" onClick={handleDelete}>Si</Button>
+                        <Button className="" variant="danger" onClick={handleDelete}>Sí</Button>
                     </div>
                     :
                     <div className="w-25 d-flex align-items-center justify-content-center">

@@ -19,7 +19,7 @@ const RestoreProduct: React.FC<DeleteProductProps> = ({ productId, onUpdateProdu
     const [loading, setloading] = useState<boolean>(false)
     const [show, setShow] = useRecoilState(modalState)
 
-    const handleDelete = async () => {
+    const handleRestore = async () => {
         setloading(true)
         try {
             const res = await axiosWithToken.put(`${SERVER_URL}/api/v1/products/restore?productId=${productId}`)
@@ -42,11 +42,11 @@ const RestoreProduct: React.FC<DeleteProductProps> = ({ productId, onUpdateProdu
 
     return (
         <div className="d-flex flex-column align-items-center">
-            <span>¿Esta seguro que quiere restaurar el producto?</span>
+            <span>¿Está seguro de que quiere restaurar el producto?</span>
             <div className="mt-3 d-flex align-items-center justify-content-center gap-4 w-100">
                 {!loading ?
                     <div className="w-25 d-flex align-items-center justify-content-center">
-                        <Button className="" variant="danger" onClick={handleDelete}>Si</Button>
+                        <Button className="" variant="primary" onClick={handleRestore}>Sí</Button>
                     </div>
                     :
                     <div className="w-25 d-flex align-items-center justify-content-center">
@@ -54,7 +54,7 @@ const RestoreProduct: React.FC<DeleteProductProps> = ({ productId, onUpdateProdu
                     </div>
                 }
                 <div className="w-25 d-flex align-items-center justify-content-center">
-                    <Button className="" variant="primary" onClick={handleCancel}>No</Button>
+                    <Button className="" variant="danger" onClick={handleCancel}>No</Button>
                 </div>
             </div>
         </div>

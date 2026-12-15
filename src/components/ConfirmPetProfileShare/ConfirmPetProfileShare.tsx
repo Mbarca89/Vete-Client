@@ -41,20 +41,20 @@ const ConfirmPetProfileShare: React.FC<ConfirmPetProfileShareProps> = ({ publicI
 
     return (
         <div className="d-flex flex-column align-items-center">
-            <span>Se va a compartir el perfil público de {petName} al teléfono {phoneNumber}</span>
+            <span>¿Quiere compartir el perfil público de {petName} con el número {phoneNumber}?</span>
             <div className="mt-3 d-flex align-items-center justify-content-center gap-4 w-100">
-                <div className="w-25 d-flex align-items-center justify-content-center">
-                    <Button className="" variant="danger" onClick={handleCancel}>No</Button>
-                </div>
                 {!loading ?
                     <div className="w-25 d-flex align-items-center justify-content-center">
-                        <Button className="" variant="primary" onClick={handleShare}>Si</Button>
+                        <Button className="" variant="primary" onClick={handleShare}>Sí</Button>
                     </div>
                     :
                     <div className="w-25 d-flex align-items-center justify-content-center">
                         <Spinner />
                     </div>
                 }
+                <div className="w-25 d-flex align-items-center justify-content-center">
+                    <Button className="" variant="danger" onClick={handleCancel}>No</Button>
+                </div>
             </div>
         </div>
     )

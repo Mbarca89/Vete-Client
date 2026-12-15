@@ -10,7 +10,7 @@ import Form from 'react-bootstrap/Form';
 import Button from 'react-bootstrap/Button';
 import { pet } from '../../types';
 import { axiosWithToken } from "../../utils/axiosInstances";
-import { notifyError, notifySuccess } from "../../components/Toaster/Toaster";
+import Nav from 'react-bootstrap/Nav';
 import { modalState } from "../../app/store"
 import { useRecoilState } from "recoil"
 import CustomModal from '../../components/Modal/CustomModal';
@@ -21,24 +21,28 @@ const SERVER_URL = import.meta.env.VITE_REACT_APP_SERVER_URL;
 
 
 const Pets = () => {
-    const [loading, setLoading] = useState(false)
-    const [searching, setSearching] = useState(false)
+    const [tab, setTab] = useState("active")
+    return (
+        <div className="container flex-grow-1 p-lg-3 p-sm-0 rounded custom m-2 overflow-auto">
+            <Nav variant="tabs" activeKey={tab} onSelect={key => key && setTab(key)}>
+                <Nav.Item><Nav.Link eventKey="active">Mascotas</Nav.Link></Nav.Item>
+                <Nav.Item><Nav.Link eventKey="deceased">Mascotas de baja</Nav.Link></Nav.Item>
+            </Nav>
+            <PetList key={tab} deceased={tab === "deceased"} />
+        </div>
+    )
+}
+
+const PetList = ({ deceased }: { deceased: boolean }) => {
+    const [failed, setFailed] = useState(false)
+    const [loading, setLoading] = useState(true)
     const [show, setShow] = useRecoilState(modalState)
-    const [pets, setPets] = useState<pet[]>([]);
-    const [species, setSpecies] = useState<string>("")
-    const [searchName, setSearchName] = useState<string>("")
-    const [selectedPet, setSelectedPet] = useState<pet>({
-        id: "",
-        name: "",
-        race: "",
-        gender: "",
-        species: "",
-        weight: 0,
-        born: "",
-        photo: "",
-        thumbnail: "",
-        ownerName: ""
-    })
+    const [pets, setPets] = useState<pet[]>([])
+    const [species, setSpecies] = useState("")
+    const [searchName, setSearchName] = useState("")
+    const [filters, setFilters] = useState({ name: "", species: "" })
+    const [selectedPet, setSelectedPet] = useState<pet | null>(null)
+    const [revision, setRevision] = useState(0)
     const [currentPage, setCurrentPage] = useState(1);
     const [totalPages, setTotalPages] = useState(1);
     const [totalCount, setTotalCount] = useState(0);
@@ -48,71 +52,62 @@ const Pets = () => {
         setCurrentPage(pageNumber);
     };
 
-    const fetchPets = async () => {
-        setLoading(true)
-        try {
-            const res = await axiosWithToken.get(`${SERVER_URL}/api/v1/pets/getPets?page=${currentPage}&size=${pageSize}`)
-            if (res.data) {
-                setTotalPages(Math.ceil(res.data.totalCount / pageSize));
-                setTotalCount(res.data.totalCount)
-                setPets(res.data.data);
-            }
-            setLoading(false)
-        } catch (error: any) {
-            handleError(error)
-            setLoading(false)
-        }
-    };
-
-    const handleDetail = (pet: pet) => {
-        setSelectedPet(pet)
-        setShow(!show)
-    }
-
-    const handleSearch = async (event: any) => {
-        setLoading(true)
-        setSearching(true)
-        let searchTerm
-        event.preventDefault && event.preventDefault()
-        if (event.type == "submit") searchTerm = event.target[0].value
-        try {
-            const res = await axiosWithToken.get(`${SERVER_URL}/api/v1/pets/getPetsByName?name=${searchTerm}&species=${species}&page=${currentPage}&size=${pageSize}`)
-            if (res.data) {  
-                setTotalPages(Math.ceil(res.data.totalCount / pageSize));
-                setTotalCount(res.data.totalCount)
-                setPets(res.data.data);
-            }
-        } catch (error: any) {
-            handleError(error)
-        } finally {
-            setLoading(false)
-        }
-    }
-
-    const handleResetSearch = (event: any) => {
-        setSearchName(event.target.value)
-        if (event.target.value == "") {
-            fetchPets()
-            setSpecies("")
-            setSearching(false)
-        }
-    }
-
-    const handleSelectSpecies = (event: any) => {
-        setSpecies(event.target.value)
-    }
-
     useEffect(() => {
-        const event = {
-            type: "submit",
-            target: [{value:searchName}]
+        let current = true
+        const fetchPets = async () => {
+            setLoading(true)
+            setFailed(false)
+            const searching = Boolean(filters.name || filters.species)
+            const endpoint = deceased ? "deceased" : searching ? "getPetsByName" : "getPets"
+            const params = { page: currentPage, size: pageSize }
+            try {
+                const res = await axiosWithToken.get(`${SERVER_URL}/api/v1/pets/${endpoint}`, {
+                    params: searching ? { ...params, ...filters } : params
+                })
+                if (!current) return
+                const pages = Math.max(1, Math.ceil(res.data.totalCount / pageSize))
+                setTotalPages(pages)
+                setTotalCount(res.data.totalCount)
+                setPets(res.data.data)
+                if (currentPage > pages) setCurrentPage(pages)
+            } catch (error) {
+                if (current) {
+                    setFailed(true)
+                    setPets([])
+                    setTotalCount(0)
+                    setTotalPages(1)
+                    handleError(error)
+                }
+            } finally {
+                if (current) setLoading(false)
+            }
         }
-        if (searching) handleSearch(event)
-        else fetchPets();
-    }, [currentPage]);
+        fetchPets()
+        return () => { current = false }
+    }, [currentPage, filters, deceased, revision])
+
+    const handleDetail = (selected: pet) => {
+        setSelectedPet(selected)
+        setShow(true)
+    }
+
+    const handleSearch = (event: React.FormEvent) => {
+        event.preventDefault()
+        setCurrentPage(1)
+        setFilters({ name: searchName.trim(), species })
+    }
+
+    const handleResetSearch = (event: React.ChangeEvent<HTMLInputElement>) => {
+        setSearchName(event.target.value)
+        if (!event.target.value) {
+            setSpecies("")
+            setCurrentPage(1)
+            setFilters({ name: "", species: "" })
+        }
+    }
 
     return (
-        <div className='container flex-grow-1 p-lg-3 p-sm-0 rounded custom m-2 overflow-auto'>
+        <>
             <Container>
                 <Navbar className="justify-content-between">
                     <Form onSubmit={handleSearch}>
@@ -122,16 +117,17 @@ const Pets = () => {
                                     type="text"
                                     placeholder="Nombre"
                                     className=" mr-sm-2"
+                                    value={searchName}
                                     onChange={handleResetSearch}
                                 />
                             </Col>
                             <Col xs="4" lg="4">
                                 <Form.Group>
                                     <Form.Select
-                                        id="providerName"
-                                        name="providerName"
+                                        id="species"
+                                        name="species"
                                         value={species}
-                                        onChange={handleSelectSpecies}
+                                        onChange={event => setSpecies(event.target.value)}
                                     >
                                         <option value="">Especie</option>
                                         <option value="Canino">Canino</option>
@@ -150,6 +146,13 @@ const Pets = () => {
                 </Navbar>
             </Container>
             <Container>
+                {failed && <p role="alert">No se pudo cargar el listado de mascotas.</p>}
+                {!loading && !failed && pets.length === 0 && (
+                    <p className="text-center text-muted">
+                        {filters.name || filters.species ? "No se encontraron mascotas." :
+                            deceased ? "No hay mascotas de baja." : "No hay mascotas activas."}
+                    </p>
+                )}
                 {!loading ? <Row xs={2} md={3} lg={6} className="g-4">
                     {pets.map(pet => (
                         <Col key={pet.id}>
@@ -165,7 +168,7 @@ const Pets = () => {
                 </Row> : <div className='mt-5'>
                     <Spinner />
                 </div>}
-                <div className='d-flex m-auto justify-content-center mt-5 w-50'>
+                {totalPages > 1 && <div className='d-flex m-auto justify-content-center mt-5 w-50'>
                     <Pagination className='mt-5'>
                         <Pagination.First onClick={() => handlePageChange(1)} disabled={currentPage === 1} />
                         <Pagination.Prev onClick={() => handlePageChange(currentPage - 1)} disabled={currentPage === 1} />
@@ -203,14 +206,14 @@ const Pets = () => {
                         <Pagination.Next onClick={() => handlePageChange(currentPage + 1)} disabled={currentPage === totalPages} />
                         <Pagination.Last onClick={() => handlePageChange(totalPages)} disabled={currentPage === totalPages} />
                     </Pagination>
-                </div>
+                </div>}
             </Container>
-            {show &&
+            {show && selectedPet &&
                 <CustomModal title={selectedPet.name}>
-                    <PetDetailCard petId={selectedPet.id} updateList={fetchPets} />
+                    <PetDetailCard petId={selectedPet.id} deceased={deceased} updateList={() => setRevision(value => value + 1)} />
                 </CustomModal>
             }
-        </div>
+        </>
     )
 }
 

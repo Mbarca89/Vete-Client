@@ -206,11 +206,11 @@ const VaccineDetail: React.FC<VaccineDetailProps> = ({ event, updateList, petId 
             </Form>
         </div> :
             <div className="d-flex flex-column align-items-center">
-                <span>¿Esta seguro que quiere eliminar el recordatorio?</span>
+                <span>¿Está seguro de que quiere eliminar {event.extendedProps.eventType === "reminder" ? "el recordatorio" : "el evento del plan sanitario"}?</span>
                 <div className="mt-3 d-flex align-items-center justify-content-center gap-4 w-100">
                     {!loading ?
                         <div className="w-25 d-flex align-items-center justify-content-center">
-                            <Button className="" variant="danger" onClick={deleteVaccineHandler}>Si</Button>
+                            <Button className="" variant="danger" onClick={deleteVaccineHandler}>Sí</Button>
                         </div>
                         :
                         <div className="w-25 d-flex align-items-center justify-content-center">

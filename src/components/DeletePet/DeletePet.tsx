@@ -40,11 +40,11 @@ const DeletePet: React.FC<DeletePetProps> = ({ currentPet, updateList }) => {
 
     return (
         <div className="d-flex flex-column align-items-center">
-            <span>¿Esta seguro que quiere eliminar la mascota "{currentPet.name}?</span>
+            <span>¿Está seguro de que quiere eliminar la mascota "{currentPet.name}"?</span>
             <div className="mt-3 d-flex align-items-center justify-content-center gap-4 w-100">
                 {!loading ?
                     <div className="w-25 d-flex align-items-center justify-content-center">
-                        <Button className="" variant="danger" onClick={handleDelete}>Si</Button>
+                        <Button className="" variant="danger" onClick={handleDelete}>Sí</Button>
                     </div>
                     :
                     <div className="w-25 d-flex align-items-center justify-content-center">

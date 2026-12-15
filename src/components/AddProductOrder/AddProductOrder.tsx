@@ -82,7 +82,7 @@ const AddProductOrder: React.FC<AddProductOrderProps> = ({ product, addProduct, 
             </Table>
             <Container className='d-flex gap-2 justify-content-center p-1'>
                 <Button variant="danger" onClick={() => {setShow(false), cancel()}}>Cancelar</Button>
-                <Button onClick={handleAddProduct} >Confirmar</Button>
+                <Button onClick={handleAddProduct} >Agregar</Button>
             </Container>
         </div>
     )

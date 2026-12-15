@@ -1,0 +1,7 @@
+.pet-photo {
+    display: block;
+    max-width: min(100%, 560px);
+    max-height: min(50vh, 400px);
+    object-fit: contain;
+    margin-inline: auto;
+}

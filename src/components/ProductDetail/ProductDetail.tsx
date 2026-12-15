@@ -209,23 +209,6 @@ const ProductDetail: React.FC<ProductDetailProps> = ({ productId, updateList }) 
         setModal("restore")
     }
 
-    const deleteProductHandler = async () => {
-        setLoading(true)
-        try {
-            const res = await axiosWithToken.delete(`${SERVER_URL}/api/v1/products/delete?productId=${product.id}`)
-            if (res.data) {
-                notifySuccess(res.data)
-                setModal("")
-                setShow(false)
-                updateList()
-            }
-        } catch (error: any) {
-            handleError(error)
-        } finally {
-            setLoading(false)
-        }
-    }
-
     const handleSwitch = async (event: any) => {
         if (event.target.name == "stockAlert") {
             setStockAlert(!stockAlert)
@@ -458,7 +441,7 @@ const ProductDetail: React.FC<ProductDetailProps> = ({ productId, updateList }) 
                 </Row>}
             </Form>
             {show && modal === "delete" && <CustomModal>
-                <DeleteProduct productId={product.id} onUpdateProduct={deleteProductHandler} setModal={setModal} />
+                <DeleteProduct productId={product.id} onUpdateProduct={updateList} setModal={setModal} />
             </CustomModal>}
             {show && modal === "deactivate" && <CustomModal>
                 <DeactivateProduct productId={product.id} onUpdateProduct={updateList} setModal={setModal} />

@@ -42,11 +42,11 @@ const DeactivateProduct: React.FC<DeleteProductProps> = ({ productId, onUpdatePr
 
     return (
         <div className="d-flex flex-column align-items-center">
-            <span>¿Esta seguro que quiere dar de baja el producto?</span>
+            <span>¿Está seguro de que quiere dar de baja el producto?</span>
             <div className="mt-3 d-flex align-items-center justify-content-center gap-4 w-100">
                 {!loading ?
                     <div className="w-25 d-flex align-items-center justify-content-center">
-                        <Button className="" variant="danger" onClick={handleDelete}>Si</Button>
+                        <Button className="" variant="danger" onClick={handleDelete}>Sí</Button>
                     </div>
                     :
                     <div className="w-25 d-flex align-items-center justify-content-center">

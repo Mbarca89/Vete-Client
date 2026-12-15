@@ -43,7 +43,7 @@ const ShipWebOrder: React.FC<ShipWebOrderProps> = ({ orderId, updateList }) => {
             <div className="mt-3 d-flex align-items-center justify-content-center gap-4 w-100">
                 {!loading ?
                     <div className="w-25 d-flex align-items-center justify-content-center">
-                        <Button className="" variant="primary" onClick={handleDelete}>Si</Button>
+                        <Button className="" variant="primary" onClick={handleDelete}>Sí</Button>
                     </div>
                     :
                     <div className="w-25 d-flex align-items-center justify-content-center">

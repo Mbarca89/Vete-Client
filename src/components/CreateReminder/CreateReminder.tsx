@@ -128,7 +128,7 @@ const CreateReminder: React.FC<CreateReminderProps> = ({ updateList }) => {
                 <Form.Group as={Col} className="d-flex justify-content-center mt-3">
                     <div className='d-flex align-items-center justify-content-center w-25'>
                         <Button className="" variant="danger" onClick={resetForm}>
-                            Reiniciar
+                            Cancelar
                         </Button>
                     </div>
                     {!loading ?

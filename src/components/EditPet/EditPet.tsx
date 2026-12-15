@@ -1,3 +1,4 @@
+import NeuteredSelect from "../PetDetail/NeuteredSelect"
 import "../../Global.css"
 import Button from 'react-bootstrap/Button';
 import Col from 'react-bootstrap/Col';
@@ -41,6 +42,7 @@ const EditPet: React.FC<EditPetProps> = ({ updateList, currentPet }) => {
             race: currentPet.race,
             species: currentPet.species,
             gender: currentPet.gender,
+            neutered: currentPet.neutered?.toString() ?? "",
             weight: currentPet.weight,
             born: currentPet.born
         },
@@ -53,6 +55,7 @@ const EditPet: React.FC<EditPetProps> = ({ updateList, currentPet }) => {
                 race: values.race,
                 species: values.species,
                 gender: values.gender,
+                neutered: values.neutered === "" ? null : values.neutered === "true",
                 weight: values.weight,
                 born: values.born,
             }
@@ -146,6 +149,7 @@ const EditPet: React.FC<EditPetProps> = ({ updateList, currentPet }) => {
                         <option value="Masculino">Masculino</option>
                     </Form.Select>
                 </Form.Group>
+                <NeuteredSelect value={formik.values.neutered} onChange={formik.handleChange} />
             </Row>
             <Row className="mb-5">
                 <Form.Group as={Col} xs={12} md={6}>

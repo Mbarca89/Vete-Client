@@ -115,7 +115,7 @@ const EditProvider: React.FC<EditProviderProps> = ({ provider, updateList }) => 
                     {!loading ?
                         <div className='d-flex align-items-center justify-content-center w-25'>
                             <Button className="" variant="primary" type="submit">
-                                Crear
+                                Guardar
                             </Button>
                         </div> :
                         <div className='d-flex align-items-center justify-content-center w-25'>

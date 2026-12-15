@@ -75,6 +75,7 @@ export interface pet {
     name: string;
     race: string;
     gender: string;
+    neutered?: boolean | null;
     species: string;
     weight: number;
     born: date;
@@ -85,6 +86,7 @@ export interface pet {
 }
 
 export interface createPetformValues {
+    neutered: string;
     name: string;
     race: string;
     gender: string;
