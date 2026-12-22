@@ -14,9 +14,11 @@ const StockAlerts = () => {
     const getAlerts = async () => {
         try {
             const res = await axiosWithToken.get(`${SERVER_URL}/api/v1/products/getStockAlerts`)
-            if (res.data) {
-                setAlerts(res.data)
+            if (!Array.isArray(res.data)) {
+                notifyError("No se pudieron cargar las alertas de stock.")
+                return
             }
+            setAlerts(res.data)
         } catch (error: any) {
             handleError(error)
         }
