@@ -2,9 +2,8 @@ import { useState } from "react"
 import { Button, Col, Form, Row, Spinner } from "react-bootstrap"
 import { useRecoilState } from "recoil"
 import { modalState } from "../../app/store"
-import { axiosWithoutToken, axiosWithToken } from "../../utils/axiosInstances"
-import handleError from "../../utils/HandleErrors"
-import { notifySuccess } from "../Toaster/Toaster"
+import { axiosWithoutToken } from "../../utils/axiosInstances"
+import { notifyError, notifySuccess } from "../Toaster/Toaster"
 import axios from "axios"
 const WASERVER_URL = import.meta.env.VITE_REACT_APP_WASERVER_URL;
 
@@ -26,12 +25,12 @@ const SendPrescription: React.FC<SendPrescriptionProps> = ({ image }) => {
         }
         setLoading(true)
         try {
-            const res = await axiosWithoutToken.post(`${WASERVER_URL}/ws/sendFile`, body)
+            await axiosWithoutToken.post(`${WASERVER_URL}/ws/sendFile`, body)
             notifySuccess("Receta enviada correctamente")
             setShow(false)
         } catch (error) {
-            console.log(error)
-            handleError(error)
+            const detail = axios.isAxiosError(error) ? error.response?.data?.message : undefined
+            notifyError(typeof detail === "string" ? detail : "No se pudo confirmar el env\u00edo. Revis\u00e1 el chat antes de reenviar.")
         } finally {
             setLoading(false)
         }

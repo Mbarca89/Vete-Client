@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useState } from "react"
+import { useEffect, useState } from "react"
 import { Button, Spinner } from "react-bootstrap"
 import io from "socket.io-client";
 import { notifyError, notifySuccess } from "../../components/Toaster/Toaster";
@@ -144,7 +144,6 @@ const Wa = () => {
                     {sending ? <Spinner /> : <Button className="mr-2" onClick={handleForce}>Reintentar turnos fallidos de hoy</Button>}
                     {sending ? <Spinner /> : <Button onClick={handleForceReminders}>Reintentar recordatorios fallidos de hoy</Button>}
                 </div>
-                <small>El tilde indica que el servidor aceptó el envío. Si aparece ?, verificá el chat antes de reenviar. Los botones omiten esos casos.</small>
                 <div className="custom-calendar mt-3">
                     <FullCalendar
                         plugins={[bootstrap5Plugin, listPlugin]}
@@ -172,28 +171,22 @@ const Wa = () => {
                         </thead>
                         <tbody>
                             {messages.map((message, index) => {
-                                const failed = !message.sent && Boolean(message.failureReason);
-                                const uncertain = failed && /Estado incierto|timed out|pendiente de confirmación|HTTP 50[24]|Error enviando WhatsApp/i.test(message.failureReason || "");
                                 const rowKey = `${message.clientName}-${message.clientPhone}-${message.petName}-${message.vaccineName}-${index}`;
 
                                 return (
-                                    <Fragment key={rowKey}>
-                                        <tr className={uncertain ? "table-warning" : failed ? "table-danger" : undefined}>
-                                            <td>{message.clientName}</td>
-                                            <td>{message.clientPhone}</td>
-                                            <td>{message.petName}</td>
-                                            <td>{message.vaccineName}</td>
-                                            <td>{uncertain ? <strong title="Entrega sin confirmar">?</strong> : message.sent ?
-                                                <svg width="25" height="25" viewBox="0 0 512 512" style={{ color: "#7CC504" }} xmlns="http://www.w3.org/2000/svg" className="h-full w-full"><rect width="512" height="512" x="0" y="0" rx="30" fill="transparent" stroke="transparent" strokeWidth="0" strokeOpacity="100%" paintOrder="stroke"></rect><svg width="512px" height="512px" viewBox="0 0 16 16" fill="#7CC504" x="0" y="0" role="img" style={{ display: "inline-block;vertical-align:middle" }} xmlns="http://www.w3.org/2000/svg"><g fill="#7CC504"><path fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5" d="m2.75 8.75l3.5 3.5l7-7.5" /></g></svg></svg> :
-                                                <svg width="25" height="25" viewBox="0 0 512 512" style={{ color: "#E8403E" }} xmlns="http://www.w3.org/2000/svg" className="h-full w-full"><rect width="512" height="512" x="0" y="0" rx="30" fill="transparent" stroke="transparent" strokeWidth="0" strokeOpacity="100%" paintOrder="stroke"></rect><svg width="512px" height="512px" viewBox="0 0 24 24" fill="#E8403E" x="0" y="0" role="img" style={{ display: "inline-block;vertical-align:middle" }} xmlns="http://www.w3.org/2000/svg"><g fill="#E8403E"><path fill="none" stroke="currentColor" strokeLinecap="round" strokeWidth="2" d="M17 17L7 7m10 0L7 17" /></g></svg></svg>
-                                            }</td>
-                                        </tr>
-                                        {failed && <tr className={uncertain ? "table-warning" : "table-danger"}>
-                                            <td colSpan={5} className="text-start">
-                                                <strong>{uncertain ? "Entrega sin confirmar" : "Motivo del fallo"}</strong> {message.failureReason}
-                                            </td>
-                                        </tr>}
-                                    </Fragment>
+                                    <tr key={rowKey} className={message.sent ? undefined : "table-danger"}>
+                                        <td>{message.clientName}</td>
+                                        <td>{message.clientPhone}</td>
+                                        <td>{message.petName}</td>
+                                        <td>{message.vaccineName}</td>
+                                        <td>
+                                            <span role="img" aria-label={message.sent ? "Enviado" : "Error de salida"}
+                                                title={message.sent ? "Enviado" : message.failureReason || "Error de salida"}
+                                                className={message.sent ? "text-success fs-4" : "text-danger fs-4"}>
+                                                {message.sent ? "✓" : "✗"}
+                                            </span>
+                                        </td>
+                                    </tr>
                                 )
                             })}
                         </tbody>
